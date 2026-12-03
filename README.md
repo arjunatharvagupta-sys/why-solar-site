@@ -20,6 +20,20 @@ no hand-waving.
 moment. Zoom Earth → United States → NYC → one roof, with live power figures at every
 scale, plus a scrubber to move the sun through the day.
 
+## Run it
+
+Node 18+ is required.
+
+```bash
+npm install
+npm run dev        # local dev server
+npm test           # 34 physics/math unit tests
+npm run build      # → a single self-contained dist/index.html
+npm run typecheck  # tsc -b
+```
+
+The build is a single static file: no server, no environment variables, no API keys. Drop `dist/index.html` on any host and it works.
+
 ## Physics you can trust
 
 All solar math lives in `src/lib/solar.ts` — self-contained, no astronomy dependency —
@@ -28,11 +42,45 @@ sun, equation-of-time extrema, terminator geometry):
 
 ```bash
 npm test        # 34 physics/math tests
-npm run dev     # local dev server
-npm run build   # → a single self-contained dist/index.html
 ```
 
 Stack: **Vite + React 19 + TypeScript + Tailwind 4 + Motion**, canvas for the globe,
 d3-geo + us-atlas for the map. Numbers are US-centric because the data is public;
 the physics works the same everywhere. Sources cited in the footer
 (NASA · NREL · EIA · IRENA · CAISO). Demonstrative models — not investment advice.
+
+## Project structure
+
+```
+src/
+  App.tsx                    the page: section order and scroll orchestration
+  components/
+    Hero.tsx                 opening statement and live numbers
+    Statements.tsx           the numbered argument blocks
+    sections/Tradeoffs.tsx   the honest ledger (section 8)
+    Footer.tsx               sources and caveats
+    shared.tsx               small primitives shared across sections
+  data/
+    houseProfile.ts          the reference house the numbers are computed for
+    prices.ts                module and system price series (NREL/IRENA)
+    tradeoffs.ts             the cost/benefit entries in the final section
+  lib/
+    solar.ts                 irradiance, sun position, terminator, energy yield
+    power.ts                 panel count → kW → kWh/yr, battery state of charge
+    format.ts                number and unit formatting
+  test/
+    solar.test.ts            physics pinned against reference dates
+    power.test.ts            energy and battery arithmetic
+```
+
+The rule the project follows: **every number on screen comes from `src/data` or `src/lib`**. Nothing is typed into JSX, so a price update or a physics fix propagates everywhere at once — and the tests tell you if a change moved a figure it shouldn't have.
+
+## Design notes
+
+- **Evidence first.** Every claim is either a cited public dataset or an interactive you can drive yourself.
+- **One asset, total.** The build inlines everything into a single HTML file, including fonts, so the page loads as one request and works from a USB stick.
+- **The honesty section is not a disclaimer.** Section 8 exists because a case that omits manufacturing, storage and land use isn't a case — it's an advert.
+
+## Credits
+
+Data: NASA, NREL, EIA, IRENA, CAISO. Map geometry: `us-atlas` / TopoJSON. Fonts: Inter, Newsreader, Space Grotesk (SIL OFL). Demonstrative models — not investment advice.
